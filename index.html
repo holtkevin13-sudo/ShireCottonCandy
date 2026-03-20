@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shire Cotton Candy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── COLOR PALETTE (from bridge/forest image) ──
+       Deep forest shadow  #080e06
+       Dark moss green     #1c3610
+       Mid forest green    #2c5018
+       Stone grey          #5a5848
+       Mossy stone         #486038
+       Golden amber leaf   #c09828
+       Amber highlight     #d8b840
+       Mist / waterfall    #c8c4b0
+       Pale cream text     #ece7d8
+       River teal          #6ab0c8
+       Bark earth          #3a2810
+    ── */
+    :root {
+      --bg-deepest:   #080e06;
+      --bg-dark:      #0e1a0a;
+      --bg-mid:       #1c3610;
+      --bg-light:     #2c5018;
+      --moss:         #486038;
+      --stone:        #5a5848;
+      --stone-light:  #8a8470;
+      --bark:         #3a2810;
+      --bark-light:   #6a4e28;
+      --gold:         #c09828;
+      --gold-bright:  #d8b840;
+      --gold-pale:    #e8d080;
+      --mist:         #c8c4b0;
+      --cream:        #ece7d8;
+      --river:        #6ab0c8;
+      --shadow:       rgba(0,0,0,0.55);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lora', serif;
+      background: var(--bg-dark);
+      color: var(--cream);
+      overflow-x: hidden;
+    }
+
+    /* subtle grain */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.6;
+    }
+
+    /* ════════════ NAV ════════════ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 1.1rem 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #080e06ee 0%, transparent 100%);
+      backdrop-filter: blur(3px);
+    }
+    .nav-logo {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1rem;
+      color: var(--gold-pale);
+      text-decoration: none;
+      text-shadow: 0 0 24px var(--gold)99;
+      letter-spacing: 0.04em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--mist);
+      text-decoration: none;
+      font-style: italic;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+      letter-spacing: 0.03em;
+    }
+    .nav-links a:hover { color: var(--gold-pale); }
+
+    /* ════════════ HERO ════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 50%, #2c501844 0%, transparent 65%),
+        radial-gradient(ellipse 100% 60% at 20% 100%, #1c361088 0%, transparent 55%),
+        radial-gradient(ellipse 100% 60% at 80% 100%, #1c361088 0%, transparent 55%),
+        linear-gradient(180deg, #050a04 0%, #0a1208 20%, #1c3610 50%, #2c5018 75%, #1c3610 100%);
+    }
+    /* misty waterfall glow */
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%; transform: translateX(-50%);
+      width: 50%; height: 70%;
+      background: radial-gradient(ellipse 80% 80% at 50% 0%, #c8c4b028 0%, #6ab0c81a 50%, transparent 75%);
+    }
+    /* golden canopy corners */
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 35%;
+      background:
+        radial-gradient(ellipse 45% 60% at 10% 0%, #c0982822 0%, transparent 60%),
+        radial-gradient(ellipse 45% 60% at 90% 0%, #c0982818 0%, transparent 60%);
+    }
+
+    .wisps { position: absolute; inset: 0; pointer-events: none; }
+    .wisp {
+      position: absolute; border-radius: 50%;
+      filter: blur(50px);
+      animation: floatWisp 9s ease-in-out infinite;
+    }
+    .wisp:nth-child(1){ width:320px;height:200px;background:#c8c4b0;opacity:0.06;top:8%;left:2%;animation-delay:0s; }
+    .wisp:nth-child(2){ width:220px;height:160px;background:#6ab0c8;opacity:0.07;top:18%;right:5%;animation-delay:2.5s; }
+    .wisp:nth-child(3){ width:260px;height:180px;background:#c09828;opacity:0.05;top:4%;left:38%;animation-delay:5s; }
+    @keyframes floatWisp {
+      0%,100%{ transform:translateY(0) scale(1); }
+      50%    { transform:translateY(-28px) scale(1.08); }
+    }
+
+    .arch-silhouette {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 320px; height: 360px;
+      background: radial-gradient(ellipse 100% 110% at 50% 100%, #050a04 55%, transparent 100%);
+      border-radius: 50% 50% 0 0 / 55% 55% 0 0;
+      opacity: 0.7;
+    }
+    .arch-frame {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 240px; height: 290px;
+      border: 5px solid var(--stone); border-bottom: none;
+      border-radius: 50% 50% 0 0 / 55% 55% 0 0;
+      opacity: 0.35;
+      box-shadow: 0 0 50px var(--bark-light)33, inset 0 0 40px var(--bg-deepest)55;
+    }
+
+    .sparkles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .sparkle {
+      position: absolute; width: 3px; height: 3px;
+      background: var(--gold-pale); border-radius: 50%;
+      animation: twinkle 5s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100%{ opacity:0; transform:scale(0); }
+      50%    { opacity:0.7; transform:scale(1); }
+    }
+
+    .hero-content {
+      position: relative; z-index: 2; text-align: center;
+      animation: fadeUp 1.2s ease both;
+    }
+    @keyframes fadeUp {
+      from{ opacity:0; transform:translateY(40px); }
+      to  { opacity:1; transform:translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: 'Lora', serif; font-style: italic; font-size: 0.95rem;
+      color: var(--gold-pale); letter-spacing: 0.28em; text-transform: uppercase;
+      margin-bottom: 1rem;
+      animation: fadeUp 1.2s 0.2s ease both; opacity: 0;
+    }
+    .hero-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(2.6rem, 8vw, 6rem);
+      font-weight: 900; line-height: 1.05; color: var(--cream);
+      text-shadow: 0 0 80px var(--gold)55, 0 4px 24px var(--shadow), 0 0 160px var(--mist)22;
+      animation: fadeUp 1.2s 0.4s ease both; opacity: 0;
+    }
+    .hero-title span { color: var(--gold-bright); display: block; }
+
+    .hero-sub {
+      font-family: 'Lora', serif; font-style: italic;
+      font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+      color: var(--mist); margin-top: 1.2rem;
+      max-width: 520px; margin-inline: auto; line-height: 1.8;
+      animation: fadeUp 1.2s 0.7s ease both; opacity: 0;
+    }
+
+    .hero-badges {
+      display: flex; flex-wrap: wrap; gap: 0.7rem;
+      justify-content: center; margin-top: 2rem;
+      animation: fadeUp 1.2s 1s ease both; opacity: 0;
+    }
+    .badge {
+      background: rgba(200,196,176,0.08); border: 1px solid var(--gold)55;
+      backdrop-filter: blur(8px); padding: 0.45rem 1.1rem;
+      border-radius: 999px; font-size: 0.78rem;
+      font-family: 'Lora', serif; font-style: italic;
+      color: var(--gold-pale); letter-spacing: 0.06em;
+    }
+
+    .hero-cta {
+      margin-top: 2.5rem; display: flex; gap: 1rem;
+      justify-content: center; flex-wrap: wrap;
+      animation: fadeUp 1.2s 1.2s ease both; opacity: 0;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bark) 0%, var(--bark-light) 100%);
+      color: var(--cream); padding: 0.9rem 2.2rem; border-radius: 999px;
+      border: 2px solid var(--gold)77;
+      font-family: 'Cinzel Decorative', serif; font-size: 0.82rem;
+      font-weight: 700; letter-spacing: 0.05em; cursor: pointer;
+      text-decoration: none; box-shadow: 0 6px 30px var(--bark)88;
+      transition: all 0.3s; display: inline-block;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 14px 44px var(--bark)aa, 0 0 20px var(--gold)44;
+    }
+    .btn-secondary {
+      background: transparent; color: var(--mist);
+      padding: 0.9rem 2.2rem; border-radius: 999px;
+      border: 2px solid var(--moss)88;
+      font-family: 'Lora', serif; font-style: italic; font-size: 0.92rem;
+      cursor: pointer; text-decoration: none; transition: all 0.3s; display: inline-block;
+    }
+    .btn-secondary:hover {
+      background: var(--moss)33; border-color: var(--mist);
+      transform: translateY(-2px); color: var(--cream);
+    }
+
+    .scroll-hint {
+      position: absolute; bottom: 2.2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center;
+      gap: 0.3rem; color: var(--mist); font-size: 0.72rem;
+      font-style: italic; letter-spacing: 0.12em; opacity: 0.45;
+      animation: sinkBounce 2.2s ease-in-out infinite;
+    }
+    .scroll-hint svg { width: 18px; }
+    @keyframes sinkBounce {
+      0%,100%{ transform:translateX(-50%) translateY(0); }
+      50%    { transform:translateX(-50%) translateY(9px); }
+    }
+
+    .hills { display: block; margin-top: -2px; width: 100%; }
+
+    /* ════════════ SHARED TOKENS ════════════ */
+    .section-label {
+      font-family: 'Lora', serif; font-style: italic; color: var(--gold);
+      letter-spacing: 0.3em; text-transform: uppercase;
+      font-size: 0.78rem; margin-bottom: 0.9rem;
+    }
+    .section-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(1.7rem, 4.5vw, 3.2rem);
+      font-weight: 700; color: var(--cream); line-height: 1.2;
+      margin-bottom: 1.4rem; text-shadow: 0 0 50px var(--gold)33;
+    }
+    .section-title em { color: var(--gold-bright); font-style: normal; }
+    .section-body {
+      max-width: 640px; margin: 0 auto 3rem;
+      color: var(--mist); font-size: 1.02rem; line-height: 1.9; font-style: italic;
+    }
+
+    /* ════════════ PROMISE ════════════ */
+    .section-promise {
+      background: linear-gradient(180deg, #0e1a0a 0%, #1c3610 60%, #0e1a0a 100%);
+      padding: 6rem 2rem; text-align: center; position: relative; overflow: hidden;
+    }
+    .section-promise::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, #2c501822 0%, transparent 65%);
+    }
+
+    .pillars {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1.4rem; max-width: 1100px; margin: 0 auto; position: relative;
+    }
+    @media (max-width: 800px) {
+      .pillars { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .pillars { grid-template-columns: 1fr; }
+    }
+    .pillar {
+      background: rgba(200,196,176,0.04); border: 1px solid var(--moss)55;
+      border-radius: 18px; padding: 2rem 1.4rem;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+    }
+    .pillar:hover {
+      transform: translateY(-6px); box-shadow: 0 20px 60px #050a0499;
+      border-color: var(--gold)55;
+    }
+    .pillar-marker {
+      font-family: 'Cinzel Decorative', serif; font-size: 1.6rem;
+      color: var(--gold-bright); display: block; margin-bottom: 0.55rem;
+      opacity: 0.75; line-height: 1;
+    }
+    .pillar h3 {
+      font-family: 'Cinzel Decorative', serif; font-size: 0.82rem;
+      color: var(--gold-pale); margin-bottom: 0.55rem; letter-spacing: 0.03em;
+    }
+    .pillar p { font-size: 0.88rem; color: var(--mist); line-height: 1.7; font-style: italic; }
+
+    /* ════════════ FLAVORS ════════════ */
+    .section-flavors { background: #0a1208; padding: 6rem 2rem; position: relative; }
+    .section-flavors::before {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 50% at 50% 100%, #1c361018 0%, transparent 65%);
+    }
+    .flavors-inner { max-width: 1100px; margin: 0 auto; }
+    .flavors-header { text-align: center; margin-bottom: 3.5rem; }
+
+    .flavor-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.4rem;
+    }
+    .flavor-card {
+      border-radius: 22px; padding: 2.4rem 1.4rem; text-align: center;
+      position: relative; overflow: hidden; cursor: pointer;
+      transition: transform 0.35s, box-shadow 0.35s;
+      border: 1px solid rgba(200,196,176,0.15);
+    }
+    .flavor-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 30px 80px rgba(0,0,0,0.55); }
+
+    .flavor-card.vanilla   { background: linear-gradient(160deg, #f5f0e0 0%, #ede4c8 100%); color: #2a1e0a; }
+    .flavor-card.strawberry{ background: linear-gradient(160deg, #f0d8d0 0%, #e8c0b0 100%); color: #2a1010; }
+    .flavor-card.pumpkin   { background: linear-gradient(160deg, #f0d8a0 0%, #e0c070 100%); color: #2a1a00; }
+    .flavor-card.maple     { background: linear-gradient(160deg, #e8d0a0 0%, #d8b868 100%); color: #2a1800; }
+    .flavor-card.blueberry { background: linear-gradient(160deg, #d8dce8 0%, #b8c0d8 100%); color: #101828; }
+
+    .flavor-type {
+      font-family: 'Lora', serif; font-style: italic;
+      font-size: 0.68rem; letter-spacing: 0.1em;
+      opacity: 0.5; text-transform: uppercase; margin-bottom: 0.5rem;
+    }
+    .flavor-name {
+      font-family: 'Cinzel Decorative', serif; font-size: 0.98rem;
+      font-weight: 700; margin-bottom: 0.45rem;
+    }
+    .flavor-desc { font-size: 0.8rem; font-style: italic; opacity: 0.72; line-height: 1.55; }
+    .flavor-badge {
+      display: inline-block; margin-top: 0.8rem;
+      background: rgba(0,0,0,0.1); border-radius: 999px;
+      padding: 0.2rem 0.85rem; font-size: 0.68rem;
+      font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+
+    /* ════════════ ABOUT ════════════ */
+    .section-about {
+      background: linear-gradient(180deg, #0a1208 0%, #1c3610 100%);
+      padding: 6rem 2rem; position: relative; overflow: hidden;
+    }
+    .about-inner {
+      max-width: 980px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5rem; align-items: center;
+    }
+
+    .hobbit-hole { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 340px; }
+
+    /* grassy hill mound */
+    .door-hill {
+      position: absolute; bottom: 0; left: -50px; right: -50px; height: 200px;
+      background: radial-gradient(ellipse 100% 80% at 50% 100%, #2c5018 0%, #1c3610 60%, #0e1a0a 100%);
+      border-radius: 50% 50% 0 0;
+      box-shadow: 0 0 60px var(--moss)55;
+      z-index: 0;
+    }
+    /* grass texture line */
+    .door-hill::before {
+      content: ''; position: absolute; top: 8px; left: 10%; right: 10%; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--bg-light)88, transparent);
+      border-radius: 50%;
+    }
+
+    /* round door frame set into hill */
+    .door-frame {
+      position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+      width: 190px; height: 190px; border-radius: 50%;
+      background: linear-gradient(160deg, #3a2810 0%, #1e1408 100%);
+      border: 6px solid var(--bark-light);
+      box-shadow:
+        0 0 0 10px #1c3610,
+        0 0 0 14px var(--moss),
+        0 8px 40px rgba(0,0,0,0.7),
+        inset 0 0 30px rgba(0,0,0,0.5);
+      z-index: 2;
+    }
+
+    /* green wooden door panels */
+    .door-face {
+      position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%);
+      width: 178px; height: 178px; border-radius: 50%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px,
+          transparent 1px, transparent 18px
+        ),
+        linear-gradient(160deg, #4a7a30 0%, #3a6420 40%, #2e5018 70%, #243c14 100%);
+      z-index: 3;
+      overflow: hidden;
+    }
+    /* wood grain overlay */
+    .door-face::before {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background:
+        repeating-linear-gradient(
+          175deg,
+          transparent 0px, transparent 8px,
+          rgba(0,0,0,0.06) 8px, rgba(0,0,0,0.06) 9px
+        );
+    }
+    /* door panel lines (horizontal planks) */
+    .door-face::after {
+      content: ''; position: absolute; inset: 0; border-radius: 50%;
+      background:
+        linear-gradient(180deg,
+          transparent 0%, transparent 28%,
+          rgba(0,0,0,0.12) 28%, rgba(0,0,0,0.12) 30%,
+          transparent 30%, transparent 48%,
+          rgba(0,0,0,0.12) 48%, rgba(0,0,0,0.12) 50%,
+          transparent 50%, transparent 68%,
+          rgba(0,0,0,0.12) 68%, rgba(0,0,0,0.12) 70%,
+          transparent 70%
+        );
+    }
+
+    /* silver door knob */
+    .door-knob {
+      position: absolute;
+      bottom: calc(60px + 78px);   /* center of door face */
+      left: calc(50% + 34px);
+      transform: translateY(50%);
+      width: 22px; height: 22px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e8e8e8 0%, #b0b8c0 40%, #788090 100%);
+      border: 2px solid #607080;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.6), 0 0 12px rgba(180,200,220,0.4), inset 0 1px 2px rgba(255,255,255,0.6);
+      z-index: 4;
+    }
+
+    /* decorative ring around door */
+    .door-ring {
+      position: absolute; bottom: 55px; left: 50%; transform: translateX(-50%);
+      width: 202px; height: 202px; border-radius: 50%;
+      border: 2px solid var(--gold)55;
+      z-index: 5; pointer-events: none;
+      box-shadow: 0 0 20px var(--gold)22;
+    }
+
+    .about-text .section-label { text-align: left; }
+    .about-text .section-title { text-align: left; font-size: clamp(1.4rem, 3.5vw, 2.3rem); }
+    .about-text .section-body  { text-align: left; margin: 0 0 1.4rem; font-size: 0.97rem; }
+    .about-text blockquote {
+      border-left: 3px solid var(--gold); padding-left: 1.2rem;
+      color: var(--gold-pale); font-style: italic; font-size: 1rem;
+      margin-top: 1.5rem; line-height: 1.75;
+    }
+
+    /* ════════════ FIND US ════════════ */
+    .section-find { background: #0a1208; padding: 5rem 2rem; text-align: center; }
+    .find-cards {
+      display: flex; flex-wrap: wrap; gap: 1.5rem;
+      justify-content: center; margin-top: 3rem;
+    }
+    .find-card {
+      background: rgba(200,196,176,0.04); border: 1px solid var(--moss)44;
+      border-radius: 20px; padding: 2rem 2.4rem; width: 240px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .find-card:hover { transform: translateY(-5px); border-color: var(--gold)66; }
+    .find-card-letter {
+      font-family: 'Cinzel Decorative', serif; font-size: 1.8rem;
+      color: var(--gold-pale); margin-bottom: 0.8rem; display: block; opacity: 0.7;
+    }
+    .find-card h3 {
+      font-family: 'Cinzel Decorative', serif; font-size: 0.82rem;
+      color: var(--gold-pale); margin-bottom: 0.45rem; letter-spacing: 0.02em;
+    }
+    .find-card p { font-size: 0.84rem; color: var(--mist); font-style: italic; line-height: 1.6; }
+
+    /* ════════════ FOOTER ════════════ */
+    footer {
+      background: #050a04; padding: 3rem 2rem; text-align: center;
+      border-top: 1px solid var(--moss)33;
+    }
+    .footer-logo { font-family: 'Cinzel Decorative', serif; font-size: 1.3rem; color: var(--gold-pale); margin-bottom: 0.5rem; }
+    .footer-tagline { font-style: italic; color: var(--mist); font-size: 0.84rem; margin-bottom: 1.5rem; opacity: 0.75; }
+    .footer-links { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+    .footer-links a { color: var(--stone-light); font-size: 0.8rem; text-decoration: none; font-style: italic; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold-pale); }
+    .footer-copy { margin-top: 1.8rem; font-size: 0.72rem; color: var(--stone); letter-spacing: 0.06em; }
+
+    /* ════════════ RESPONSIVE ════════════ */
+    @media (max-width: 700px) {
+      .about-inner { grid-template-columns: 1fr; gap: 3rem; }
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Shire Cotton Candy</a>
+    <ul class="nav-links">
+      <li><a href="#flavors">Flavors</a></li>
+      <li><a href="#about">Our Story</a></li>
+      <li><a href="#find">Find Us</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="wisps">
+      <div class="wisp"></div>
+      <div class="wisp"></div>
+      <div class="wisp"></div>
+    </div>
+    <div class="sparkles">
+      <div class="sparkle" style="top:11%;left:20%;animation-delay:0.4s"></div>
+      <div class="sparkle" style="top:24%;left:72%;animation-delay:1.2s"></div>
+      <div class="sparkle" style="top:38%;left:14%;animation-delay:2.4s"></div>
+      <div class="sparkle" style="top:16%;left:52%;animation-delay:0.9s"></div>
+      <div class="sparkle" style="top:7%; left:84%;animation-delay:1.8s"></div>
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Handcrafted in the heart of the Shire</p>
+      <h1 class="hero-title">
+        Shire
+        <span>Cotton Candy</span>
+      </h1>
+      <p class="hero-sub">
+        Pure, wholesome spun sugar — no artificial dyes, no preservatives.
+        Just the most magical cotton candy in all the land.
+      </p>
+      <div class="hero-badges">
+        <span class="badge">No Artificial Dyes</span>
+        <span class="badge">No Preservatives</span>
+        <span class="badge">Kid-Safe &amp; Allergy Friendly</span>
+        <span class="badge">Locally Owned</span>
+      </div>
+      <div class="hero-cta">
+        <a href="#flavors" class="btn-primary">Explore the Flavors</a>
+        <a href="#find" class="btn-secondary">Find Us Near You</a>
+      </div>
+    </div>
+
+    <div class="arch-silhouette"></div>
+    <div class="arch-frame"></div>
+
+    <div class="scroll-hint">
+      <span>venture forth</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12l7 7 7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- hills divider -->
+  <svg class="hills" viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,80 C200,10 420,65 720,22 C1020,-18 1240,58 1440,32 L1440,80 Z" fill="#0e1a0a"/>
+    <path d="M0,80 C320,35 620,72 920,42 C1120,22 1320,65 1440,52 L1440,80 Z" fill="#0e1a0a" opacity="0.55"/>
+  </svg>
+
+  <!-- PROMISE -->
+  <section class="section-promise" id="about">
+    <div class="section-label">A Shire Promise</div>
+    <h2 class="section-title">Cotton Candy as <em>Nature Intended</em></h2>
+    <p class="section-body">
+      Deep in the rolling green hills of our little corner of the world, we spin every cloud by hand
+      with pure cane sugar and natural flavor, nothing more. If cotton candy could be healthy,
+      ours would be the healthiest known in the world.
+    </p>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="pillar-marker">1</span>
+        <h3>No Artificial Dyes</h3>
+        <p>Every color comes from nature. Safe for little ones with coloring sensitivities and dye allergies.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-marker">2</span>
+        <h3>No Preservatives</h3>
+        <p>Spun fresh, eaten fresh. Real food doesn't need to last forever on a shelf.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-marker">3</span>
+        <h3>Local &amp; Proud</h3>
+        <p>Community-rooted and locally run. Every cone keeps our small business growing.</p>
+      </div>
+      <div class="pillar">
+        <span class="pillar-marker">4</span>
+        <h3>Best for Kiddos</h3>
+        <p>Parents trust us because we treat every child like a guest in the Shire — safe, delighted, magical.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- divider -->
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#1c3610">
+    <path d="M0,0 C360,60 1080,0 1440,40 L1440,0 Z" fill="#0a1208"/>
+  </svg>
+
+  <!-- FLAVORS -->
+  <section class="section-flavors" id="flavors">
+    <div class="flavors-inner">
+      <div class="flavors-header">
+        <div class="section-label">Second Breakfast Approved</div>
+        <h2 class="section-title">Choose Your <em>Fluff</em></h2>
+        <p class="section-body" style="max-width:480px;margin:0 auto 0;font-style:italic;color:var(--mist);">
+          Each flavor is a small wonder, naturally hued and gently sweet.
+        </p>
+      </div>
+      <div class="flavor-cards">
+        <div class="flavor-card vanilla">
+          <div class="flavor-type">Classic</div>
+          <div class="flavor-name">Vanilla</div>
+          <div class="flavor-desc">Warm, simple, and timeless — as comforting as a Shire hearth on a cool evening.</div>
+          <span class="flavor-badge">Signature</span>
+        </div>
+        <div class="flavor-card strawberry">
+          <div class="flavor-type">Fresh</div>
+          <div class="flavor-name">Strawberry</div>
+          <div class="flavor-desc">Bright and rosy — like picking strawberries fresh from Bag End's garden.</div>
+          <span class="flavor-badge">Fan Favorite</span>
+        </div>
+        <div class="flavor-card pumpkin">
+          <div class="flavor-type">Harvest</div>
+          <div class="flavor-name">Pumpkin Spice</div>
+          <div class="flavor-desc">Warm autumn spice — the taste of a Shire harvest festival in every bite.</div>
+          <span class="flavor-badge">Seasonal</span>
+        </div>
+        <div class="flavor-card maple">
+          <div class="flavor-type">Golden</div>
+          <div class="flavor-name">Maple</div>
+          <div class="flavor-desc">Deep and golden sweet, like amber dripping from the trees of the Old Forest.</div>
+          <span class="flavor-badge">New!</span>
+        </div>
+        <div class="flavor-card blueberry">
+          <div class="flavor-type">Wild</div>
+          <div class="flavor-name">Blueberry</div>
+          <div class="flavor-desc">Bold and wild — like berries discovered along the road to Rivendell.</div>
+          <span class="flavor-badge">Kid's Pick</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- divider -->
+  <svg viewBox="0 0 1440 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#0a1208">
+    <path d="M0,60 C480,0 960,60 1440,20 L1440,60 Z" fill="#1c3610"/>
+  </svg>
+
+  <!-- ABOUT -->
+  <section class="section-about">
+    <div class="about-inner">
+      <div class="hobbit-hole">
+        <div class="door-hill"></div>
+        <div class="door-frame"></div>
+        <div class="door-face"></div>
+        <div class="door-knob"></div>
+        <div class="door-ring"></div>
+      </div>
+      <div class="about-text">
+        <div class="section-label">Our Story</div>
+        <h2 class="section-title">From Our Hobbit Hole<br>to <em>Your Cone</em></h2>
+        <p class="section-body">
+          Shire Cotton Candy was born from a simple belief: the best treats are the ones you can feel good about.
+          I'm a local kid, running a business — just my spinner and I.
+        </p>
+        <p class="section-body">
+          No big factory. No mystery ingredients. Just pure spun sugar in flavors inspired by the gardens
+          and fields of a simpler, greener world.
+        </p>
+        <blockquote>
+          "If cotton candy could be healthy, ours would be the healthiest in the Shire."
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIND US -->
+  <section class="section-find" id="find">
+    <div class="section-label">Come Find Us</div>
+    <h2 class="section-title">Where to Find<br>Your <em>Fluff</em></h2>
+    <div class="find-cards">
+      <div class="find-card">
+        <h3>Local Markets</h3>
+        <p>Visit us at weekend farmers markets and community events near you.</p>
+      </div>
+      <div class="find-card">
+        <h3>Private Events</h3>
+        <p>Birthdays, festivals, celebrations — we bring the magic to your gathering.</p>
+      </div>
+    </div>
+    <div style="margin-top:3rem;">
+      <a href="/cdn-cgi/l/email-protection#eb838e878784ab988382998e88849f9f8485888a858f92c5888486" class="btn-primary">Get in Touch</a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Shire Cotton Candy</div>
+    <p class="footer-tagline">Pure. Natural. Magical. Locally Made with Fun.</p>
+    <div class="footer-links">
+      <a href="#flavors">Flavors</a>
+      <a href="#about">Our Story</a>
+      <a href="#find">Events</a>
+      <a href="/cdn-cgi/l/email-protection#f9919c959596b98a91908b9c9a968d8d96979a98979d80d79a9694">Contact</a>
+    </div>
+    <p class="footer-copy">Established 2026 &nbsp;&middot;&nbsp; Shire Cotton Candy &nbsp;&middot;&nbsp; All R
